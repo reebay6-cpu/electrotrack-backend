@@ -247,14 +247,53 @@ element("applianceForm").addEventListener("submit", async function(event) {
 
 // ---------- DELETE APPLIANCE ----------
 
-document.addEventListener("click", function(event) {
+document.addEventListener("click", async function(event) {
     if (event.target.classList.contains("delete-appliance")) {
         const index = Number(event.target.dataset.index);
 
-        if (confirm("Do you want to delete this appliance?")) {
+        if (!confirm("Do you want to delete this appliance?")) {
+            return;
+        }
+
+        const updatedAppliances = appliances.filter(
+            (item, i) => i !== index
+        );
+
+        try {
+            const response = await fetch("/.netlify/functions/electrotrack", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action: "consumption",
+                    days: 30,
+                    rate: 65,
+                    appliances: updatedAppliances.map(item => ({
+                        name: item.name,
+                        watts: item.watts,
+                        quantity: item.quantity,
+                        hours: item.hours
+                    }))
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Delete operation failed.");
+            }
+
             appliances.splice(index, 1);
+
             saveData();
-            updateDashboard();
+            await updateDashboard();
+
+            alert("Appliance deleted successfully!");
+
+        } catch (error) {
+            console.error("Backend error:", error);
+            alert("Could not connect to the backend. Appliance was not deleted.");
         }
     }
 });
