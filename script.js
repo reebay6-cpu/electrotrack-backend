@@ -270,10 +270,14 @@ element("plannerForm").addEventListener("submit", function(event) {
     const limit = Number(element("monthlyLimit").value);
     const days = Number(element("billingDays").value);
 
-    if (limit <= 0 || days <= 0 || days > 366) {
-        alert("Enter a valid monthly allowance and billing period.");
-        return;
-    }
+   if (!Number.isFinite(limit) ||
+    !Number.isFinite(days) ||
+    limit <= 0 ||
+    days <= 0 ||
+    days > 366) {
+    alert("Enter a valid monthly allowance and billing period.");
+    return;
+}
 
     const selected = Array.from(
         document.querySelectorAll(
