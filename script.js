@@ -45,38 +45,65 @@ function money(value) {
 
 // ---------- DASHBOARD ----------
 
-function updateDashboard() {
-    const dailyTotal = appliances.reduce(
-        (sum, item) => sum + item.daily, 0
-    );
 
-    const monthlyTotal = appliances.reduce(
-        (sum, item) => sum + item.monthly, 0
-    );
+async function updateDashboard() {
+    try {
+        const response = await fetch("/.netlify/functions/electrotrack", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                action: "consumption",
+                days: 30,
+                rate: 65,
+                appliances: appliances.map(item => ({
+                    name: item.name,
+                    watts: item.watts,
+                    quantity: item.quantity,
+                    hours: item.hours
+                }))
+            })
+        });
 
-    element("totalUnits").textContent =
-        number(monthlyTotal) + " kWh";
+        const result = await response.json();
 
-    element("estimatedBill").textContent =
-        money(monthlyTotal * 65);
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Consumption calculation failed.");
+        }
 
-    element("applianceCount").textContent = appliances.length;
+        const dailyTotal = result.dailyUnits;
+        const monthlyTotal = result.totalUnits;
 
-    element("remainingUnits").textContent = monthlyGoal > 0
-        ? number(monthlyGoal - monthlyTotal) + " kWh"
-        : "—";
+        element("totalUnits").textContent =
+            number(monthlyTotal) + " kWh";
 
-    element("totalDailyConsumption").textContent =
-        number(dailyTotal) + " kWh";
+        element("estimatedBill").textContent =
+            money(result.estimatedBill);
 
-    element("totalMonthlyConsumption").textContent =
-        number(monthlyTotal) + " kWh";
+        element("applianceCount").textContent = appliances.length;
 
-    renderApplianceTables();
-    updateGoalProgress();
-    updateComparisonOptions();
-    updateDashboardCharts();
+        element("remainingUnits").textContent = monthlyGoal > 0
+            ? number(monthlyGoal - monthlyTotal) + " kWh"
+            : "—";
+
+        element("totalDailyConsumption").textContent =
+            number(dailyTotal) + " kWh";
+
+        element("totalMonthlyConsumption").textContent =
+            number(monthlyTotal) + " kWh";
+
+        renderApplianceTables();
+        updateGoalProgress();
+        updateComparisonOptions();
+        updateDashboardCharts();
+
+    } catch (error) {
+        console.error("Backend error:", error);
+        alert("Could not calculate consumption through the backend.");
+    }
 }
+
 
 
 // ---------- APPLIANCE TABLES ----------
