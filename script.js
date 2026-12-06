@@ -159,23 +159,9 @@ function renderApplianceTables() {
         table.appendChild(row);
     });
 
-    appliances.slice(-5).reverse().forEach(item => {
-        const row = document.createElement("tr");
-
-        [item.name, item.quantity, number(item.hours) + " hrs",
-            number(item.monthly) + " kWh"].forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.appendChild(cell);
-        });
-
-        dashboardTable.appendChild(row);
-    });
-}
-
 // ---------- ADD APPLIANCE ----------
 
-element("applianceForm").addEventListener("submit", async function(event) {
+element("applianceForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
     const name = element("applianceName").value.trim();
@@ -183,66 +169,35 @@ element("applianceForm").addEventListener("submit", async function(event) {
     const quantity = Number(element("applianceQuantity").value);
     const hours = Number(element("applianceHours").value);
 
-    if (!name || watts <= 0 || quantity <= 0 ||
-        hours < 0 || hours > 24 ||
-        !Number.isFinite(watts * quantity * hours)) {
+    if (!name ||
+        !Number.isFinite(watts) || watts <= 0 ||
+        !Number.isFinite(quantity) || quantity <= 0 ||
+        !Number.isFinite(hours) || hours < 0 || hours > 24) {
         alert("Please enter valid appliance details. Daily hours must be between 0 and 24.");
         return;
     }
 
-    try {
-        const response = await fetch("/.netlify/functions/electrotrack", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                action: "consumption",
-                days: 30,
-                rate: 65,
-                appliances: [
-                    ...appliances.map(item => ({
-                        name: item.name,
-                        watts: item.watts,
-                        quantity: item.quantity,
-                        hours: item.hours
-                    })),
-                    { name, watts, quantity, hours }
-                ]
-            })
-        });
+    const daily = (watts * quantity * hours) / 1000;
+    const monthly = daily * 30;
 
-        const result = await response.json();
+    appliances.push({
+        name,
+        watts,
+        quantity,
+        hours,
+        daily,
+        monthly
+    });
 
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Unable to add appliance.");
-        }
+    saveData();
+    updateDashboard();
 
-        const daily = (watts * quantity * hours) / 1000;
-        const monthly = daily * 30;
+    this.reset();
+    element("applianceQuantity").value = 1;
 
-        appliances.push({
-            name,
-            watts,
-            quantity,
-            hours,
-            daily,
-            monthly
-        });
-
-        saveData();
-        await updateDashboard();
-
-        this.reset();
-        element("applianceQuantity").value = 1;
-
-        alert("Your appliance has been added successfully!");
-
-    } catch (error) {
-        console.error("Backend error:", error);
-        alert("Could not connect to the backend. Appliance was not added.");
-    }
+    alert("Your appliance has been added successfully!");
 });
+
 
 
 // ---------- DELETE APPLIANCE ----------
