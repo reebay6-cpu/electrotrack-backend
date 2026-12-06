@@ -589,10 +589,7 @@ element("historyForm").addEventListener("submit", function(event) {
     bill < 0) {
     alert("Please enter valid units and bill amount.");
     return;
-}{
-        alert("Please enter valid bill details.");
-        return;
-    }
+}
 
     if (billHistory.some(item => item.month === month)) {
         alert("A record for this month already exists. Delete it first if you want to replace it.");
