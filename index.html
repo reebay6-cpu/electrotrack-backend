@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectroTrack | Smart Energy Management</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <a href="#dashboard" class="brand">
+            <span class="brand-icon">⚡</span>
+            <span>Electro<span>Track</span></span>
+        </a>
+        <p class="brand-caption">SMART ENERGY MANAGEMENT</p>
+
+        <p class="nav-heading">MAIN MENU</p>
+        <nav>
+            <a href="#dashboard" class="nav-link active"><span>⌂</span> Dashboard</a>
+            <a href="#calculator" class="nav-link"><span>▦</span> Bill Calculator</a>
+            <a href="#appliances" class="nav-link"><span>⌁</span> My Appliances</a>
+            <a href="#planner" class="nav-link"><span>◷</span> Smart Planner</a>
+            <a href="#comparison" class="nav-link"><span>⇄</span> Compare Appliances</a>
+            <a href="#goals" class="nav-link"><span>◎</span> Monthly Goals</a>
+            <a href="#history" class="nav-link"><span>▤</span> Bill History</a>
+        </nav>
+
+        <p class="nav-heading">RESOURCES</p>
+        <nav>
+            <a href="#tips" class="nav-link"><span>✧</span> Energy Saving Tips</a>
+        </nav>
+
+        <div class="sidebar-note">
+            <span>🌱</span>
+            <strong>Small changes matter.</strong>
+            <p>Track your usage today for a smarter tomorrow.</p>
+        </div>
+
+        <div class="sidebar-bottom">ElectroTrack © 2026</div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-date">YOUR PERSONAL ENERGY SPACE</p>
+                <h2>Dashboard</h2>
+            </div>
+            <div class="topbar-user">
+                <div class="user-avatar">E</div>
+                <div>
+                    <strong>Energy Manager</strong>
+                    <small>Home Dashboard</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page-section">
+
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <span class="welcome-label">WELCOME TO ELECTROTRACK</span>
+                    <h1>Take control of your<br>electricity consumption.</h1>
+                    <p>Understand your energy usage, estimate your electricity bills, and make smarter decisions for your home.</p>
+                    <a href="#calculator" class="welcome-button">Calculate Your Bill <span>→</span></a>
+                </div>
+                <div class="welcome-art" aria-hidden="true">
+                    <div class="art-circle circle-one"></div>
+                    <div class="art-circle circle-two"></div>
+                    <div class="art-bulb">💡</div>
+                    <div class="art-spark">✦</div>
+                </div>
+            </div>
+
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">AT A GLANCE</span>
+                    <h2>Your Energy Overview</h2>
+                    <p>A quick look at your household electricity usage.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card pink-card">
+                    <div class="stat-top">
+                        <span>Total Monthly Usage</span>
+                        <span class="stat-icon">⚡</span>
+                    </div>
+                    <h3 id="totalUnits">0.00 kWh</h3>
+                    <p>Based on your registered appliances</p>
+                </article>
+
+                <article class="stat-card blue-card">
+                    <div class="stat-top">
+                        <span>Estimated Monthly Bill</span>
+                        <span class="stat-icon">₹</span>
+                    </div>
+                    <h3 id="estimatedBill">Rs. 0</h3>
+                    <p>Using the sample rate of Rs. 65/unit</p>
+                </article>
+
+                <article class="stat-card lavender-card">
+                    <div class="stat-top">
+                        <span>Registered Appliances</span>
+                        <span class="stat-icon">⌂</span>
+                    </div>
+                    <h3 id="applianceCount">0</h3>
+                    <p>Appliances in your home list</p>
+                </article>
+
+                <article class="stat-card mint-card">
+                    <div class="stat-top">
+                        <span>Units Remaining</span>
+                        <span class="stat-icon">◎</span>
+                    </div>
+                    <h3 id="remainingUnits">—</h3>
+                    <p>Compared with your monthly goal</p>
+                </article>
+            </div>
+
+            <div class="dashboard-grid">
+                <article class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="eyebrow">CONSUMPTION REPORT</span>
+                            <h3>Daily vs Monthly Usage</h3>
+                        </div>
+                        <span class="mini-tag">kWh</span>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="consumptionChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="eyebrow">ENERGY BREAKDOWN</span>
+                            <h3>Appliance Usage</h3>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="applianceChart"></canvas>
+                    </div>
+                </article>
+            </div>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">YOUR HOME</span>
+                        <h3>Recently Added Appliances</h3>
+                    </div>
+                    <a href="#appliances" class="text-link">Manage appliances →</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Appliance</th>
+                                <th>Quantity</th>
+                                <th>Daily Usage</th>
+                                <th>Monthly Units</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardApplianceList">
+                            <tr><td colspan="4" class="empty-cell">No appliances added yet. Start by adding one below.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <!-- BILL CALCULATOR -->
+        <section id="calculator" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">PLAN YOUR EXPENSES</span>
+                    <h2>Electricity Bill Calculator</h2>
+                    <p>Estimate your electricity cost using your consumed units and rate per unit.</p>
+                </div>
+            </div>
+
+            <div class="panel feature-panel">
+                <div class="feature-heading">
+                    <div class="feature-icon pink-icon">▦</div>
+                    <div>
+                        <h3>Calculate Your Electricity Bill</h3>
+                        <p>Enter the details from your electricity bill.</p>
+                    </div>
+                </div>
+                <form id="billCalculatorForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="billUnits">Electricity Units (kWh)</label>
+                            <input type="number" id="billUnits" min="0" step="any" placeholder="e.g. 250" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="unitRate">Rate Per Unit (Rs.)</label>
+                            <input type="number" id="unitRate" min="0" step="any" placeholder="e.g. 65" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">Calculate Estimated Bill →</button>
+                </form>
+
+                <div class="result-box">
+                    <span class="eyebrow">YOUR ESTIMATED COST</span>
+                    <h2 id="billResult">Rs. 0.00</h2>
+                    <div class="result-details">
+                        <span>Units: <strong id="resultUnits">—</strong></span>
+                        <span>Rate: <strong id="resultRate">—</strong></span>
+                    </div>
+                    <p class="result-note">This is a basic estimate. Actual bills may include taxes, fixed charges and tariff slabs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPLIANCE MANAGEMENT -->
+        <section id="appliances" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">KNOW WHAT USES YOUR ENERGY</span>
+                    <h2>Appliance Management</h2>
+                    <p>Add household appliances to calculate their electricity consumption.</p>
+                </div>
+            </div>
+
+            <div class="panel feature-panel">
+                <div class="feature-heading">
+                    <div class="feature-icon blue-icon">⌂</div>
+                    <div>
+                        <h3>Add a Household Appliance</h3>
+                        <p>Enter its power rating, quantity and daily usage time.</p>
+                    </div>
+                </div>
+
+                <form id="applianceForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="applianceName">Appliance Name</label>
+                            <input type="text" id="applianceName" placeholder="e.g. Ceiling Fan" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="applianceWatts">Power Rating (Watts)</label>
+                            <input type="number" id="applianceWatts" min="1" placeholder="e.g. 75" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="applianceQuantity">Quantity</label>
+                            <input type="number" id="applianceQuantity" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="applianceHours">Daily Usage (Hours)</label>
+                            <input type="number" id="applianceHours" min="0" max="24" step="any" placeholder="e.g. 8" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">+ Add Appliance</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">YOUR REGISTERED ITEMS</span>
+                        <h3>Appliance Consumption List</h3>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Appliance</th>
+                                <th>Watts</th>
+                                <th>Quantity</th>
+                                <th>Hours/Day</th>
+                                <th>Daily kWh</th>
+                                <th>Monthly kWh</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applianceTableBody">
+                            <tr><td colspan="7" class="empty-cell">No appliances added yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span>Total Daily Consumption</span>
+                        <strong id="totalDailyConsumption">0.00 kWh</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Monthly Consumption</span>
+                        <strong id="totalMonthlyConsumption">0.00 kWh</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SMART PLANNER -->
+        <section id="planner" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">USE YOUR UNITS WISELY</span>
+                    <h2>Smart Consumption Planner</h2>
+                    <p>Set a monthly unit allowance and create a suggested daily usage plan.</p>
+                </div>
+            </div>
+
+            <div class="panel feature-panel">
+                <div class="feature-heading">
+                    <div class="feature-icon lavender-icon">◷</div>
+                    <div>
+                        <h3>Create Your Usage Plan</h3>
+                        <p>Select appliances and enter your monthly electricity allowance.</p>
+                    </div>
+                </div>
+
+                <form id="plannerForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="monthlyLimit">Monthly Unit Allowance (kWh)</label>
+                            <input type="number" id="monthlyLimit" min="1" placeholder="e.g. 300" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="billingDays">Billing Period (Days)</label>
+                            <input type="number" id="billingDays" min="1" max="366" value="30" required>
+                        </div>
+                    </div>
+
+                    <h4 class="subheading">Choose Your Appliances</h4>
+                    <div class="planner-appliances">
+                        <label class="check-card"><input type="checkbox" name="plannerAppliance" value="Fan"> <span>🌀 Fan <small>75 W</small></span></label>
+                        <label class="check-card"><input type="checkbox" name="plannerAppliance" value="Refrigerator"> <span>❄️ Refrigerator <small>150 W</small></span></label>
+                        <label class="check-card"><input type="checkbox" name="plannerAppliance" value="Television"> <span>📺 Television <small>100 W</small></span></label>
+                        <label class="check-card"><input type="checkbox" name="plannerAppliance" value="Air Conditioner"> <span>🌬️ Air Conditioner <small>1500 W</small></span></label>
+                        <label class="check-card"><input type="checkbox" name="plannerAppliance" value="Washing Machine"> <span>🧺 Washing Machine <small>500 W</small></span></label>
+                        <label class="check-card"><input type="checkbox" name="plannerAppliance" value="Lights"> <span>💡 Lights <small>20 W</small></span></label>
+                    </div>
+
+                    <h4 class="subheading">Add Another Appliance (Optional)</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="customPlannerName">Appliance Name</label>
+                            <input type="text" id="customPlannerName" placeholder="e.g. Water Pump">
+                        </div>
+                        <div class="form-group">
+                            <label for="customPlannerWatts">Power Rating (Watts)</label>
+                            <input type="number" id="customPlannerWatts" min="1" placeholder="e.g. 750">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn">Generate My Daily Plan →</button>
+                </form>
+            </div>
+
+            <div class="panel planner-results" id="plannerResults">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">YOUR GENERATED PLAN</span>
+                        <h3>Suggested Daily Appliance Usage</h3>
+                    </div>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-item"><span>Daily Allowance</span><strong id="dailyAllowance">0 kWh</strong></div>
+                    <div class="summary-item"><span>Planned Monthly Usage</span><strong id="plannerMonthlyUsage">0 kWh</strong></div>
+                    <div class="summary-item"><span>Remaining Units</span><strong id="plannerRemaining">0 kWh</strong></div>
+                </div>
+                <p id="plannerMessage" class="planner-message"></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Appliance</th><th>Power</th><th>Suggested Hours/Day</th><th>Daily Units</th></tr></thead>
+                        <tbody id="plannerTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="chart-wrap planner-chart"><canvas id="plannerChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- COMPARISON -->
+        <section id="comparison" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">FIND YOUR BIGGEST ENERGY USERS</span>
+                    <h2>Appliance Comparison</h2>
+                    <p>Compare the monthly electricity consumption of two registered appliances.</p>
+                </div>
+            </div>
+
+            <div class="panel feature-panel">
+                <form id="comparisonForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="compareFirst">First Appliance</label>
+                            <select id="compareFirst" required><option value="">Add appliances first</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="compareSecond">Second Appliance</label>
+                            <select id="compareSecond" required><option value="">Add appliances first</option></select>
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">Compare Consumption →</button>
+                </form>
+                <div id="comparisonResults" class="comparison-result">Your comparison results will appear here.</div>
+                <div class="chart-wrap comparison-chart"><canvas id="comparisonChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- GOALS -->
+        <section id="goals" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">BUILD BETTER ENERGY HABITS</span>
+                    <h2>Monthly Usage Goal</h2>
+                    <p>Set a monthly electricity target and track your estimated appliance usage against it.</p>
+                </div>
+            </div>
+
+            <div class="panel feature-panel">
+                <form id="goalForm">
+                    <div class="form-group">
+                        <label for="goalUnits">Your Monthly Unit Target (kWh)</label>
+                        <input type="number" id="goalUnits" min="1" placeholder="e.g. 300" required>
+                    </div>
+                    <button type="submit" class="primary-btn">Save Monthly Goal</button>
+                </form>
+
+                <div class="goal-display">
+                    <div class="goal-topline">
+                        <div><span class="eyebrow">CURRENT PROGRESS</span><h3>Monthly Consumption Goal</h3></div>
+                        <strong id="goalPercentage">0%</strong>
+                    </div>
+                    <div class="progress-track"><div id="goalProgressBar" class="progress-fill"></div></div>
+                    <div class="goal-numbers">
+                        <span>Used: <strong id="goalUsed">0 kWh</strong></span>
+                        <span>Target: <strong id="goalTarget">Not set</strong></span>
+                        <span>Remaining: <strong id="goalRemaining">—</strong></span>
+                    </div>
+                    <p id="goalMessage" class="goal-message">Set a monthly target to begin tracking your progress.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">KEEP TRACK OVER TIME</span>
+                    <h2>Electricity Bill History</h2>
+                    <p>Save your previous bill details and compare monthly unit consumption.</p>
+                </div>
+            </div>
+
+            <div class="panel feature-panel">
+                <div class="feature-heading">
+                    <div class="feature-icon blue-icon">▤</div>
+                    <div><h3>Add a Bill Record</h3><p>Enter the details from a previous electricity bill.</p></div>
+                </div>
+                <form id="historyForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="recordMonth">Billing Month</label>
+                            <input type="month" id="recordMonth" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="recordUnits">Units Consumed (kWh)</label>
+                            <input type="number" id="recordUnits" min="0" step="any" placeholder="e.g. 280" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="recordBill">Bill Amount (Rs.)</label>
+                            <input type="number" id="recordBill" min="0" step="any" placeholder="e.g. 18000" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">+ Save Bill Record</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading"><div><span class="eyebrow">SAVED RECORDS</span><h3>Previous Bills</h3></div></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Month</th><th>Units</th><th>Bill Amount</th><th>Action</th></tr></thead>
+                        <tbody id="historyTableBody"><tr><td colspan="4" class="empty-cell">No bill records saved yet.</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="chart-wrap history-chart"><canvas id="historyChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- TIPS -->
+        <section id="tips" class="page-section">
+            <div class="section-intro">
+                <div>
+                    <span class="eyebrow">MAKE EVERY UNIT COUNT</span>
+                    <h2>Energy Saving Guide</h2>
+                    <p>Simple habits that can help reduce unnecessary electricity consumption.</p>
+                </div>
+            </div>
+
+            <div class="tips-grid">
+                <button class="tip-card" data-tip="high-bills"><span>💰</span><h3>Reduce High Bills</h3><p>Understand where your electricity cost goes.</p><b>Read tips →</b></button>
+                <button class="tip-card" data-tip="cooling"><span>❄️</span><h3>Smart Cooling</h3><p>Use cooling appliances more efficiently.</p><b>Read tips →</b></button>
+                <button class="tip-card" data-tip="appliances"><span>🔌</span><h3>Appliance Habits</h3><p>Make better choices when using appliances.</p><b>Read tips →</b></button>
+                <button class="tip-card" data-tip="lighting"><span>💡</span><h3>Smarter Lighting</h3><p>Save energy with efficient lighting.</p><b>Read tips →</b></button>
+                <button class="tip-card" data-tip="monthly-costs"><span>📊</span><h3>Manage Monthly Costs</h3><p>Keep your electricity spending under control.</p><b>Read tips →</b></button>
+            </div>
+
+            <div class="tip-details" id="tipDetails">
+                <div id="tipContent"></div>
+                <button id="backToTips" class="secondary-btn">Close Tips</button>
+            </div>
+        </section>
+
+        <footer>
+            <strong>ElectroTrack</strong> · Smart Energy Management
+            <p>Track wisely. Save energy. Make a difference. 🌱</p>
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
