@@ -293,10 +293,15 @@ element("plannerForm").addEventListener("submit", function(event) {
         return;
     }
 
-    if (customName && customWatts <= 0) {
-        alert("Please enter a valid wattage for your custom appliance.");
-        return;
-    }
+    if (!Number.isFinite(customWatts) || customWatts < 0) {
+    alert("Please enter a valid appliance wattage.");
+    return;
+}
+
+if (customWatts > 0 && !customName) {
+    alert("Please enter a name for your custom appliance.");
+    return;
+}
 
     const selectedItems = selected.map(input => ({
         name: input.value,
