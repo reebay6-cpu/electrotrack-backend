@@ -527,11 +527,10 @@ element("goalForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
     const goal = Number(element("goalUnits").value);
-
-    if (goal <= 0) {
-        alert("Please enter a valid monthly goal.");
-        return;
-    }
+if (!Number.isFinite(goal) || goal <= 0) {
+    alert("Please enter a valid monthly goal.");
+    return;
+}
 
     monthlyGoal = goal;
 
