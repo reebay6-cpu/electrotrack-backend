@@ -582,7 +582,14 @@ element("historyForm").addEventListener("submit", function(event) {
     const units = Number(element("recordUnits").value);
     const bill = Number(element("recordBill").value);
 
-    if (!month || units < 0 || bill < 0) {
+  if (!month ||
+    !Number.isFinite(units) ||
+    !Number.isFinite(bill) ||
+    units < 0 ||
+    bill < 0) {
+    alert("Please enter valid units and bill amount.");
+    return;
+}{
         alert("Please enter valid bill details.");
         return;
     }
