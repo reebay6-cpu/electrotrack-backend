@@ -173,10 +173,9 @@ function renderApplianceTables() {
     });
 }
 
-
 // ---------- ADD APPLIANCE ----------
 
-element("applianceForm").addEventListener("submit", function(event) {
+element("applianceForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const name = element("applianceName").value.trim();
@@ -191,25 +190,58 @@ element("applianceForm").addEventListener("submit", function(event) {
         return;
     }
 
-    const daily = (watts * quantity * hours) / 1000;
-    const monthly = daily * 30;
+    try {
+        const response = await fetch("/.netlify/functions/electrotrack", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                action: "consumption",
+                days: 30,
+                rate: 65,
+                appliances: [
+                    ...appliances.map(item => ({
+                        name: item.name,
+                        watts: item.watts,
+                        quantity: item.quantity,
+                        hours: item.hours
+                    })),
+                    { name, watts, quantity, hours }
+                ]
+            })
+        });
 
-    appliances.push({
-        name,
-        watts,
-        quantity,
-        hours,
-        daily,
-        monthly
-    });
+        const result = await response.json();
 
-    saveData();
-    updateDashboard();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to add appliance.");
+        }
 
-    this.reset();
-    element("applianceQuantity").value = 1;
+        const daily = (watts * quantity * hours) / 1000;
+        const monthly = daily * 30;
 
-    alert("Your appliance has been added successfully!");
+        appliances.push({
+            name,
+            watts,
+            quantity,
+            hours,
+            daily,
+            monthly
+        });
+
+        saveData();
+        await updateDashboard();
+
+        this.reset();
+        element("applianceQuantity").value = 1;
+
+        alert("Your appliance has been added successfully!");
+
+    } catch (error) {
+        console.error("Backend error:", error);
+        alert("Could not connect to the backend. Appliance was not added.");
+    }
 });
 
 
