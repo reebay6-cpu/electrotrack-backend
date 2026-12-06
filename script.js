@@ -200,28 +200,48 @@ document.addEventListener("click", function(event) {
     }
 });
 
-
 // ---------- BILL CALCULATOR ----------
 
-element("billCalculatorForm").addEventListener("submit", function(event) {
+element("billCalculatorForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const units = Number(element("billUnits").value);
     const rate = Number(element("unitRate").value);
 
-    if (units < 0 || rate < 0 ||
-        !Number.isFinite(units * rate)) {
+    if (!Number.isFinite(units) || !Number.isFinite(rate) ||
+        units < 0 || rate < 0) {
         alert("Please enter valid units and rate.");
         return;
     }
 
-    const bill = units * rate;
+    try {
+        const response = await fetch("/.netlify/functions/electrotrack", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                action: "calculate",
+                units: units,
+                rate: rate
+            })
+        });
 
-    element("billResult").textContent = money(bill);
-    element("resultUnits").textContent = number(units) + " units";
-    element("resultRate").textContent = money(rate) + " per unit";
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Calculation failed.");
+        }
+
+        element("billResult").textContent = money(result.bill);
+        element("resultUnits").textContent = number(result.units) + " units";
+        element("resultRate").textContent = money(result.rate) + " per unit";
+
+    } catch (error) {
+        console.error("Backend error:", error);
+        alert("Could not connect to the backend. Please try again.");
+    }
 });
-
 
 // ---------- SMART CONSUMPTION PLANNER ----------
 
