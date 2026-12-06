@@ -158,7 +158,7 @@ function renderApplianceTables() {
         row.appendChild(actionCell);
         table.appendChild(row);
     });
-
+}
 // ---------- ADD APPLIANCE ----------
 
 element("applianceForm").addEventListener("submit", function(event) {
